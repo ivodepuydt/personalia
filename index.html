@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<script>
+  // HIER JE LINK PLAKKEN, tussen de aanhalingstekens (de link die eindigt op /exec):
+  var PERSONALIA_URL = "PLAK_HIER_JE_EXEC_LINK";
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Personalia Van de Walle</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f5597">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Personalia">
+<style>
+  html, body { margin:0; height:100%; background:#f5f5f0; }
+  iframe { position:fixed; inset:0; width:100%; height:100%; height:100dvh; border:0; display:block; }
+</style>
+</head>
+<body>
+<iframe id="app" title="Personalia" allow="clipboard-write"></iframe>
+<script>
+  PERSONALIA_URL = PERSONALIA_URL.trim();
+  if (/^https:\/\/script\.google\.com\/.+\/exec$/.test(PERSONALIA_URL)) document.getElementById('app').src = PERSONALIA_URL;
+  else document.body.textContent = 'De link in index.html ontbreekt of klopt niet. Hij moet beginnen met https://script.google.com/ en eindigen op /exec.';
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+<script>
+  // Laat de personalia bellen, mailen, Signal en WhatsApp openen vanuit de app zelf
+  // (zonder "Doorgaan"-melding; na het gesprek kom je gewoon terug in de app).
+  window.addEventListener('message', function (e) {
+    if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return;
+    var d = e.data || {};
+    if (d.type !== 'personalia-open' || typeof d.url !== 'string') return;
+    if (!/^(tel:|mailto:|whatsapp:\/\/send\?phone=|sgnl:\/\/signal\.me\/)/.test(d.url)) return;
+    var a = document.createElement('a');
+    a.href = d.url;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+</script>
+</body>
+</html>
